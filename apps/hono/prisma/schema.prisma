@@ -1,0 +1,81 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EmploymentStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Employee {
+  id         String           @id @default(uuid())
+  nik        String           @unique
+  name       String
+  position   String
+  department String?
+  joinDate   DateTime
+  status     EmploymentStatus @default(ACTIVE)
+
+  salary   Salary?
+  payrolls Payroll[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Salary {
+  id         String @id @default(uuid())
+  employeeId String @unique
+  baseSalary Float
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+}
+
+model Allowance {
+  id        String @id @default(uuid())
+  name      String
+  amount    Float
+  payrollId String
+
+  payroll Payroll @relation(fields: [payrollId], references: [id])
+}
+
+model Deduction {
+  id        String @id @default(uuid())
+  name      String
+  amount    Float
+  payrollId String
+
+  payroll Payroll @relation(fields: [payrollId], references: [id])
+}
+
+model Payroll {
+  id          String @id @default(uuid())
+  employeeId  String
+  periodMonth Int // contoh: 1 - 12
+  periodYear  Int // contoh: 2026
+
+  baseSalary     Float
+  totalAllowance Float
+  totalDeduction Float
+  netSalary      Float
+
+  employee   Employee    @relation(fields: [employeeId], references: [id])
+  allowances Allowance[]
+  deductions Deduction[]
+
+  createdAt DateTime @default(now())
+
+  @@unique([employeeId, periodMonth, periodYear])
+}
