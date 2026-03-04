@@ -73,7 +73,7 @@ export const getColumns = (
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <DropdownMenuItem onClick={() => router.push(`/dashboard/employees/${employee.id}`)}>
+                            <DropdownMenuItem onClick={() => router.replace(`/dashboard/employees/${employee.id}`)}>
                                 <Eye className="mr-2 h-4 w-4" /> View Details
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => onEdit(employee)}>
